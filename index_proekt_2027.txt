@@ -1,0 +1,584 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Навигатор профессий 2027–2035 | Россия и Сахалин</title>
+    <style>
+        :root {
+            --bg: #f8fafc;
+            --surface: #ffffff;
+            --text: #0f172a;
+            --muted: #475569;
+            --primary: #2563eb;
+            --primary-dark: #1d4ed8;
+            --primary-light: #eff6ff;
+            --accent: #0d9488;
+            --border: #e2e8f0;
+            --radius: 16px;
+            --shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.08);
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        html { scroll-behavior: smooth; }
+        body { font-family: system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--text); line-height: 1.55; }
+        .container { max-width: 1140px; margin: 0 auto; padding: 0 20px; }
+
+        header { background: rgba(255,255,255,0.95); backdrop-filter: blur(8px); border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 100; }
+        .nav { display: flex; justify-content: space-between; align-items: center; height: 64px; }
+        .logo { font-weight: 800; color: var(--primary); text-decoration: none; font-size: 1.05rem; }
+        .nav-links { display: flex; gap: 20px; list-style: none; }
+        .nav-links a { text-decoration: none; color: var(--muted); font-weight: 600; font-size: 0.9rem; }
+        .nav-links a:hover { color: var(--primary); }
+
+        .hero { padding: 56px 0 44px; background: linear-gradient(180deg, #eff6ff 0%, var(--bg) 100%); border-bottom: 1px solid var(--border); }
+        .badge { display: inline-block; background: var(--primary-light); color: var(--primary); padding: 6px 14px; border-radius: 99px; font-size: 0.85rem; font-weight: 700; margin-bottom: 16px; }
+        .hero h1 { font-size: clamp(1.9rem, 4vw, 2.8rem); line-height: 1.15; margin-bottom: 16px; max-width: 820px; }
+        .hero p { color: var(--muted); font-size: 1.1rem; max-width: 700px; margin-bottom: 28px; }
+        .btn { display: inline-block; padding: 12px 24px; border-radius: 10px; font-weight: 700; text-decoration: none; cursor: pointer; border: none; font-size: 0.95rem; transition: 0.2s; }
+        .btn-primary { background: var(--primary); color: #fff; }
+        .btn-primary:hover { background: var(--primary-dark); }
+        .btn-outline { background: #fff; color: var(--text); border: 1px solid var(--border); margin-left: 10px; }
+        .btn-outline:hover { border-color: var(--primary); color: var(--primary); }
+
+        section { padding: 56px 0; }
+        .sec-title { font-size: 1.8rem; font-weight: 800; margin-bottom: 10px; }
+        .sec-sub { color: var(--muted); margin-bottom: 32px; max-width: 720px; }
+
+        .filters { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 28px; }
+        .f-btn { background: #fff; border: 1px solid var(--border); padding: 8px 16px; border-radius: 99px; font-weight: 600; cursor: pointer; color: var(--muted); transition: 0.2s; }
+        .f-btn.active, .f-btn:hover { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+        .cards-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 24px; }
+        .flip-card { background: transparent; height: 390px; perspective: 1000px; cursor: pointer; }
+        .flip-inner { position: relative; width: 100%; height: 100%; transition: transform 0.65s cubic-bezier(0.4, 0.2, 0.2, 1); transform-style: preserve-3d; }
+        .flip-card.flipped .flip-inner { transform: rotateY(180deg); }
+        .flip-front, .flip-back { position: absolute; width: 100%; height: 100%; backface-visibility: hidden; border-radius: var(--radius); padding: 24px; border: 1px solid var(--border); box-shadow: var(--shadow); display: flex; flex-direction: column; justify-content: space-between; }
+        .flip-front { background: var(--surface); }
+        .flip-back { background: #0f172a; color: #f8fafc; transform: rotateY(180deg); overflow-y: auto; }
+
+        .tag { font-size: 0.78rem; font-weight: 700; text-transform: uppercase; color: var(--primary); background: var(--primary-light); padding: 4px 10px; border-radius: 6px; display: inline-block; margin-bottom: 10px; }
+        .flip-front h3 { font-size: 1.25rem; margin-bottom: 10px; }
+        .flip-front p { color: var(--muted); font-size: 0.95rem; }
+        .salary-box { background: var(--bg); padding: 12px; border-radius: 10px; font-size: 0.9rem; margin-top: 12px; }
+        .flip-hint { font-size: 0.85rem; color: var(--primary); font-weight: 700; text-align: right; margin-top: 12px; }
+
+        .flip-back h4 { color: #38bdf8; font-size: 1.05rem; margin-bottom: 10px; border-bottom: 1px solid #334155; padding-bottom: 6px; }
+        .back-list { list-style: none; font-size: 0.88rem; display: grid; gap: 8px; }
+        .back-list li strong { color: #93c5fd; }
+        .flip-back .flip-hint { color: #94a3b8; }
+
+        .tabs { display: flex; gap: 10px; margin-bottom: 20px; flex-wrap: wrap; }
+        .tab-btn { padding: 10px 18px; border-radius: 10px; border: 1px solid var(--border); background: #fff; font-weight: 700; cursor: pointer; }
+        .tab-btn.active { background: #0f172a; color: #fff; border-color: #0f172a; }
+        .tab-content { display: none; background: #fff; padding: 26px; border-radius: var(--radius); border: 1px solid var(--border); box-shadow: var(--shadow); }
+        .tab-content.active { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px; }
+        .edu-item { background: var(--bg); padding: 16px; border-radius: 12px; border-left: 4px solid var(--primary); }
+        .edu-item h4 { margin-bottom: 6px; font-size: 1.05rem; }
+        .edu-item p { font-size: 0.9rem; color: var(--muted); }
+
+        .quiz-box { background: #fff; border: 1px solid var(--border); border-radius: var(--radius); padding: 30px; box-shadow: var(--shadow); max-width: 800px; margin: 0 auto; }
+        .q-top { display: flex; justify-content: space-between; font-weight: 700; color: var(--muted); font-size: 0.9rem; margin-bottom: 8px; }
+        .bar { height: 8px; background: var(--border); border-radius: 99px; overflow: hidden; margin-bottom: 24px; }
+        .bar-fill { height: 100%; background: var(--primary); width: 10%; transition: 0.3s; }
+        .q-title { font-size: 1.25rem; font-weight: 800; margin-bottom: 18px; }
+        .opts { display: grid; gap: 10px; margin-bottom: 24px; }
+        .opt { text-align: left; padding: 14px 16px; border: 2px solid var(--border); border-radius: 10px; background: var(--bg); font-size: 0.96rem; cursor: pointer; transition: 0.15s; font-family: inherit; }
+        .opt:hover { border-color: #93c5fd; }
+        .opt.selected { border-color: var(--primary); background: var(--primary-light); font-weight: 700; }
+        .q-nav { display: flex; justify-content: space-between; }
+
+        .res-card { display: none; }
+        .res-card h3 { font-size: 1.6rem; color: var(--primary); margin: 10px 0; }
+        .res-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; margin: 20px 0; }
+        .res-block { background: var(--bg); padding: 14px; border-radius: 10px; border: 1px solid var(--border); font-size: 0.92rem; }
+
+        footer { background: #0f172a; color: #94a3b8; padding: 36px 0; font-size: 0.9rem; margin-top: 40px; }
+        footer strong { color: #fff; }
+        @media (max-width: 700px) { .nav-links { display: none; } .flip-card { height: 420px; } }
+    </style>
+</head>
+<body>
+
+<header>
+    <div class="container nav">
+        <a href="#" class="logo">НАВИГАТОР ПРОФЕССИЙ 2027–2035</a>
+        <ul class="nav-links">
+            <li><a href="#catalog">Каталог (3D-карточки)</a></li>
+            <li><a href="#edu">Куда поступить</a></li>
+            <li><a href="#quiz">Тест (10 вопросов)</a></li>
+        </ul>
+    </div>
+</header>
+
+<section class="hero">
+    <div class="container">
+        <span class="badge">Индивидуальный проект • Россия и Сахалин</span>
+        <h1>Кем стать в 2027–2035 годах?</h1>
+        <p>Изучи востребованные профессии будущего, переверни карточки, чтобы узнать куда поступать на Сахалине и в России, и пройди тест из 10 вопросов.</p>
+        <a href="#quiz" class="btn btn-primary">Пройти тест (10 вопросов)</a>
+        <a href="#catalog" class="btn btn-outline">Смотреть профессии</a>
+    </div>
+</section>
+
+<section id="catalog">
+    <div class="container">
+        <h2 class="sec-title">Каталог профессий будущего</h2>
+        <p class="sec-sub">Нажми на любую карточку — она перевернётся и покажет нужные экзамены, навыки и вузы/колледжи.</p>
+        <div class="filters" id="filterBtns"></div>
+        <div class="cards-grid" id="cardsGrid"></div>
+    </div>
+</section>
+
+<section id="edu" style="background: #fff; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border);">
+    <div class="container">
+        <h2 class="sec-title">Где учиться: Сахалин и Россия</h2>
+        <p class="sec-sub">Выбери вкладку, чтобы сравнить колледжи после 9 класса и ведущие вузы страны.</p>
+        <div class="tabs">
+            <button class="tab-btn active" onclick="openTab('sakh-spo', this)">Колледжи Сахалина (после 9 кл.)</button>
+            <button class="tab-btn" onclick="openTab('sakh-vuz', this)">ВУЗы Сахалина (после 11 кл.)</button>
+            <button class="tab-btn" onclick="openTab('rus-vuz', this)">Топ ВУЗы России и ДФО</button>
+        </div>
+
+        <div id="sakh-spo" class="tab-content active">
+            <div class="edu-item">
+                <h4>Сахалинский промышленно-экономический техникум (СахПЭТ)</h4>
+                <p><strong>Направления:</strong> Информационные системы и программирование, сетевое администрирование, нефтегазовое дело. Участник программы «Профессионалитет».</p>
+            </div>
+            <div class="edu-item">
+                <h4>Сахалинский базовый медицинский колледж</h4>
+                <p><strong>Направления:</strong> Лечебное дело (фельдшер), сестринское дело, фармация. Целевое обучение с гарантией работы в больницах области.</p>
+            </div>
+            <div class="edu-item">
+                <h4>Сахалинский морской колледж (г. Невельск)</h4>
+                <p><strong>Направления:</strong> Судовождение, эксплуатация судовых энергетических установок и электрооборудования для работы в портах АТР.</p>
+            </div>
+            <div class="edu-item">
+                <h4>Сахалинский горный техникум (г. Шахтёрск)</h4>
+                <p><strong>Направления:</strong> Открытые горные работы, маркшейдерское дело, обслуживание тяжелой техники и беспилотный мониторинг карьеров.</p>
+            </div>
+        </div>
+
+        <div id="sakh-vuz" class="tab-content">
+            <div class="edu-item">
+                <h4>СахГУ — Передовая инженерная школа «Инженерия островов»</h4>
+                <p><strong>Направления:</strong> Водородная энергетика, нефтегазовое дело, робототехника, IT и искусственный интеллект. Строится современный кампус «СахалинTech».</p>
+            </div>
+            <div class="edu-item">
+                <h4>Филиал ДВФУ / Морской университет им. Невельского</h4>
+                <p><strong>Направления:</strong> Морская логистика, гидротехника, управление цепями поставок в Азиатско-Тихоокеанском регионе.</p>
+            </div>
+        </div>
+
+        <div id="rus-vuz" class="tab-content">
+            <div class="edu-item">
+                <h4>ДВФУ (г. Владивосток)</h4>
+                <p>Главный вуз Дальнего Востока: биомедицина, кибербезопасность, океанотехника, востоковедение и программирование.</p>
+            </div>
+            <div class="edu-item">
+                <h4>МГТУ им. Н.Э. Баумана и МИФИ (г. Москва)</h4>
+                <p>Лидеры России в области робототехники, беспилотных авиационных систем (БПЛА), ядерной и водородной энергетики.</p>
+            </div>
+            <div class="edu-item">
+                <h4>Университет ИТМО (г. Санкт-Петербург)</h4>
+                <p>Топ-вуз по искусственному интеллекту, разработке ПО, информационной безопасности и биоинженерии.</p>
+            </div>
+            <div class="edu-item">
+                <h4>ТГМУ (г. Владивосток) и Сеченовский университет</h4>
+                <p>Ведущие медицинские вузы для будущих врачей-кибернетиков, хирургов и биотехнологов (есть целевые квоты от Минздрава Сахалина).</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section id="quiz">
+    <div class="container">
+        <h2 class="sec-title">Профориентационный тест (10 вопросов)</h2>
+        <p class="sec-sub">Ответь честно на 10 ситуационных вопросов о твоих интересах, чтобы узнать подходящий профиль, профессии и учебные заведения.</p>
+        
+        <div class="quiz-box">
+            <div id="quizBody">
+                <div class="q-top">
+                    <span id="qStep">Вопрос 1 из 10</span>
+                    <span id="qPerc">10%</span>
+                </div>
+                <div class="bar"><div class="bar-fill" id="barFill"></div></div>
+                <div class="q-title" id="qTitle"></div>
+                <div class="opts" id="qOpts"></div>
+                <div class="q-nav">
+                    <button class="btn btn-outline" id="prevBtn" onclick="moveQ(-1)">Назад</button>
+                    <button class="btn btn-primary" id="nextBtn" onclick="moveQ(1)">Далее</button>
+                </div>
+            </div>
+
+            <div class="res-card" id="resCard">
+                <span class="badge">Результат диагностики</span>
+                <h3 id="resTitle"></h3>
+                <p id="resDesc"></p>
+                <div class="res-grid">
+                    <div class="res-block"><strong>Топ-3 профессии:</strong><br><span id="resProfs"></span></div>
+                    <div class="res-block"><strong>Что сдавать (ОГЭ/ЕГЭ):</strong><br><span id="resExams"></span></div>
+                    <div class="res-block"><strong>Куда поступать:</strong><br><span id="resEdu"></span></div>
+                </div>
+                <button class="btn btn-primary" onclick="restartQuiz()">Пройти тест заново</button>
+            </div>
+        </div>
+    </div>
+</section>
+
+<footer>
+    <div class="container">
+        <p><strong>Индивидуальный итоговый проект: «Самые востребованные профессии современного рынка труда»</strong></p>
+        <p>Выполнил: Ким Дон Хек, ученик 9 «А» класса МАОУ «Восточная гимназия» г. Южно-Сахалинска • 2027 г.</p>
+    </div>
+</footer>
+
+<script>
+    const professions = [
+        {
+            sector: "Инженерия и БПЛА",
+            title: "Инженер-оператор беспилотных систем (БПЛА)",
+            desc: "Проектирование, настройка и пилотирование дронов для мониторинга трубопроводов, лесов, доставки грузов на острова и 3D-картографии.",
+            salary: "110 000 – 230 000 ₽ (ДФО)",
+            aiResist: "92% (ИИ помогает в навигации, но управление и ремонт за человеком)",
+            exams: "ОГЭ/ЕГЭ: Физика, Информатика, Математика",
+            skills: "Пилотирование, пайка, программирование контроллеров (Python/C++)",
+            edu: "Сахалин: СахГУ (ПИШ), СахПЭТ. РФ: МГТУ им. Баумана, МАИ, ДВФУ"
+        },
+        {
+            sector: "Инженерия и БПЛА",
+            title: "Инженер-робототехник и наладчик станков с ЧПУ",
+            desc: "Создание и обслуживание промышленных роботов, автоматизированных линий на заводах, в портах и добывающих компаниях.",
+            salary: "120 000 – 250 000 ₽",
+            aiResist: "95% (Требуется физическая работа с оборудованием)",
+            exams: "ОГЭ/ЕГЭ: Физика, Информатика, Математика",
+            skills: "3D-моделирование (CAD), электроника, чтение чертежей",
+            edu: "Сахалин: СахГУ, СахПЭТ. РФ: МГТУ им. Баумана, СПбПУ Петра Великого"
+        },
+        {
+            sector: "IT и Кибербезопасность",
+            title: "Специалист по кибербезопасности",
+            desc: "Защита банковских систем, госсервисов и промышленных объектов (нефтегаза, энергетики) от хакерских атак и утечек данных.",
+            salary: "140 000 – 300 000 ₽",
+            aiResist: "90% (Борьба с живыми злоумышленниками требует нестандартного мышления)",
+            exams: "ОГЭ/ЕГЭ: Информатика, Математика",
+            skills: "Сети, Linux, криптография, поиск уязвимостей",
+            edu: "Сахалин: СахГУ, СахПЭТ. РФ: МИФИ, ИТМО, ДВФУ, МТУСИ"
+        },
+        {
+            sector: "IT и Кибербезопасность",
+            title: "Архитектор систем ИИ и Data Scientist",
+            desc: "Обучение нейросетей под задачи бизнеса, медицины и промышленности: от прогноза погоды в Охотском море до поиска полезных ископаемых.",
+            salary: "150 000 – 320 000 ₽",
+            aiResist: "96% (Создаёт сам искусственный интеллект)",
+            exams: "ОГЭ/ЕГЭ: Информатика, Профильная математика",
+            skills: "Python, математическая статистика, машинное обучение",
+            edu: "Сахалин: СахГУ (СахалинTech). РФ: ИТМО, МФТИ, ВШЭ, ДВФУ"
+        },
+        {
+            sector: "Медицина и Биотех",
+            title: "Врач-кибернетик и специалист по телемедицине",
+            desc: "Диагностика сложных заболеваний с помощью нейросетей, работа с роботизированными хирургическими комплексами и удалённый мониторинг пациентов.",
+            salary: "110 000 – 220 000 ₽ (с надбавками ДФО)",
+            aiResist: "94% (Ответственность за диагноз и эмпатия остаются за врачом)",
+            exams: "ОГЭ/ЕГЭ: Химия, Биология, Информатика",
+            skills: "Клиническое мышление, работа с медицинским ПО и базами данных",
+            edu: "Сахалин: СахБМК (база). РФ: Сеченовский ун-т, РНИМУ им. Пирогова, ТГМУ"
+        },
+        {
+            sector: "Медицина и Биотех",
+            title: "Биоинженер и специалист по реабилитации",
+            desc: "Разработка бионических протезов, искусственных тканей и современных программ восстановления здоровья людей после травм.",
+            salary: "100 000 – 210 000 ₽",
+            aiResist: "95% (Индивидуальный подход к анатомии каждого пациента)",
+            exams: "ОГЭ/ЕГЭ: Биология, Химия, Математика",
+            skills: "Биомеханика, материаловедение, основы медицины",
+            edu: "Сахалин: СахБМК. РФ: ДВФУ (Школа биомедицины), МГУ, СибГМУ"
+        },
+        {
+            sector: "Энергетика и Логистика",
+            title: "Инженер водородной и шельфовой энергетики",
+            desc: "Добыча нефти и газа на морском шельфе, а также внедрение экологически чистого водородного топлива на полигонах Сахалина.",
+            salary: "150 000 – 310 000 ₽",
+            aiResist: "93% (Сложные инженерные решения в суровом климате)",
+            exams: "ОГЭ/ЕГЭ: Физика, Химия, Математика",
+            skills: "Термодинамика, промышленная безопасность, моделирование",
+            edu: "Сахалин: СахГУ (ПИШ «Инженерия островов»). РФ: РГУ нефти и газа им. Губкина, ТПУ"
+        },
+        {
+            sector: "Энергетика и Логистика",
+            title: "Логист морских перевозок и цепей поставок (АТР)",
+            desc: "Управление грузопотоками через модернизированные порты (Корсаков, Холмск) и Северный морской путь со странами Азии.",
+            salary: "110 000 – 240 000 ₽",
+            aiResist: "88% (Переговоры, таможня и форс-мажоры требуют гибкости)",
+            exams: "ОГЭ/ЕГЭ: География, Математика, Иностранный язык",
+            skills: "Аналитика, знание английского/китайского языка, ВЭД",
+            edu: "Сахалин: Сахалинский морской колледж. РФ: МГУ им. Невельского, ГУМРФ им. Макарова"
+        }
+    ];
+
+    const filterContainer = document.getElementById('filterBtns');
+    const cardsGrid = document.getElementById('cardsGrid');
+    const sectors = ["Все отрасли", ...new Set(professions.map(p => p.sector))];
+
+    function renderFilters(activeSector) {
+        filterContainer.innerHTML = '';
+        sectors.forEach(sec => {
+            const count = sec === "Все отрасли" ? professions.length : professions.filter(p => p.sector === sec).length;
+            const btn = document.createElement('button');
+            btn.className = 'f-btn' + (sec === activeSector ? ' active' : '');
+            btn.textContent = `${sec} (${count})`;
+            btn.onclick = () => {
+                renderFilters(sec);
+                renderCards(sec);
+            };
+            filterContainer.appendChild(btn);
+        });
+    }
+
+    function renderCards(sector) {
+        cardsGrid.innerHTML = '';
+        const list = sector === "Все отрасли" ? professions : professions.filter(p => p.sector === sector);
+        list.forEach(p => {
+            const card = document.createElement('div');
+            card.className = 'flip-card';
+            card.onclick = () => card.classList.toggle('flipped');
+            card.innerHTML = `
+                <div class="flip-inner">
+                    <div class="flip-front">
+                        <div>
+                            <span class="tag">${p.sector}</span>
+                            <h3>${p.title}</h3>
+                            <p>${p.desc}</p>
+                        </div>
+                        <div>
+                            <div class="salary-box">
+                                <strong>Доход:</strong> ${p.salary}<br>
+                                <strong>Защита от ИИ:</strong> ${p.aiResist.split(' ')[0]}
+                            </div>
+                            <div class="flip-hint">Нажми, чтобы перевернуть ↻</div>
+                        </div>
+                    </div>
+                    <div class="flip-back">
+                        <div>
+                            <h4>Карта поступления и навыков</h4>
+                            <ul class="back-list">
+                                <li><strong>Экзамены:</strong> ${p.exams}</li>
+                                <li><strong>Что учить в 9 классе:</strong> ${p.skills}</li>
+                                <li><strong>Где учиться:</strong> ${p.edu}</li>
+                                <li><strong>Устойчивость к ИИ:</strong> ${p.aiResist}</li>
+                            </ul>
+                        </div>
+                        <div class="flip-hint">↺ Вернуться к описанию</div>
+                    </div>
+                </div>
+            `;
+            cardsGrid.appendChild(card);
+        });
+    }
+
+    renderFilters("Все отрасли");
+    renderCards("Все отрасли");
+
+    function openTab(tabId, btn) {
+        document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+        document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+        document.getElementById(tabId).classList.add('active');
+        btn.classList.add('active');
+    }
+
+    const questions = [
+        {
+            q: "1. Тебе подарили сложный конструктор или гаджет без инструкции. Твои действия?",
+            opts: [
+                { text: "Сразу разберусь, как соединены детали и механизмы, соберу свою версию", type: "eng" },
+                { text: "Попробую перепрошить его, залезть в настройки или написать скрипт", type: "it" },
+                { text: "Изучу, как это устройство влияет на здоровье или самочувствие человека", type: "med" },
+                { text: "Продумаю, как использовать эту вещь для организации работы или путешествий", type: "log" }
+            ]
+        },
+        {
+            q: "2. Какой школьный проект тебе было бы интереснее всего защищать?",
+            opts: [
+                { text: "Модель дрона для мониторинга лесных пожаров на Сахалине", type: "eng" },
+                { text: "Чат-бот или программа для защиты личных паролей школьников", type: "it" },
+                { text: "Исследование состава воды и влияния витаминов на работоспособность", type: "med" },
+                { text: "Расчёт самого выгодного морского маршрута доставки грузов из Азии", type: "log" }
+            ]
+        },
+        {
+            q: "3. В компьютерной игре или командной задаче какую роль ты обычно выбираешь?",
+            opts: [
+                { text: "Инженер / механик — чиню технику, строю базу, управляю транспортом", type: "eng" },
+                { text: "Хакер / стратег — взламываю системы, ищу скрытые алгоритмы и баги", type: "it" },
+                { text: "Медик / поддержка — слежу за состоянием команды и спасаю в критический момент", type: "med" },
+                { text: "Командир / снабженец — распределяю ресурсы и координирую маршруты", type: "log" }
+            ]
+        },
+        {
+            q: "4. Какая новость из мира науки заставит тебя остановиться и прочитать статью?",
+            opts: [
+                { text: "В России испытали новый беспилотный грузовик и промышленного робота", type: "eng" },
+                { text: "Нейросеть научилась находить уязвимости в банковских сетях за секунду", type: "it" },
+                { text: "Учёные напечатали на 3D-принтере бионический протез, чувствующий прикосновения", type: "med" },
+                { text: "На Сахалине запустили первый водородный поезд и модернизировали морской порт", type: "log" }
+            ]
+        },
+        {
+            q: "5. Что для тебя важнее всего в будущей работе?",
+            opts: [
+                { text: "Видеть реальный физический результат: собранный механизм, запущенный аппарат", type: "eng" },
+                { text: "Работать в цифровом мире, решать сложные головоломки и создавать программы", type: "it" },
+                { text: "Приносить прямую пользу людям, спасать жизни и изучать живую природу", type: "med" },
+                { text: "Управлять масштабными процессами, энергией и международными проектами", type: "log" }
+            ]
+        },
+        {
+            q: "6. Как ты обычно решаешь сложную проблему в жизни?",
+            opts: [
+                { text: "Ищу практичный инструмент и проверяю всё методом экспериментов", type: "eng" },
+                { text: "Разбиваю задачу на логические шаги и ищу закономерности в данных", type: "it" },
+                { text: "Советуюсь с людьми, учитываю психологию и человеческий фактор", type: "med" },
+                { text: "Составляю чёткий план по времени, ресурсам и запасным вариантам", type: "log" }
+            ]
+        },
+        {
+            q: "7. Какой кружок или мастер-класс ты бы посетил(а) на выходных бесплатно?",
+            opts: [
+                { text: "Управление гоночными FPV-дронами и 3D-печать", type: "eng" },
+                { text: "Хакатон по созданию игр и защите от кибератак", type: "it" },
+                { text: "Курс первой помощи и работа с настоящим микроскопом в лаборатории", type: "med" },
+                { text: "Деловая игра по управлению крупным заводом или морским портом", type: "log" }
+            ]
+        },
+        {
+            q: "8. Какие предметы в школе даются тебе легче или вызывают больше любопытства?",
+            opts: [
+                { text: "Физика, труд (технология), геометрия и черчение", type: "eng" },
+                { text: "Информатика и алгебра", type: "it" },
+                { text: "Биология и химия", type: "med" },
+                { text: "География, физика и иностранные языки", type: "log" }
+            ]
+        },
+        {
+            q: "9. Где бы ты хотел(а) работать через 8–10 лет?",
+            opts: [
+                { text: "В конструкторском бюро, технопарке или на современном производстве", type: "eng" },
+                { text: "В IT-корпорации, киберцентре или удалённо на цифровых проектах", type: "it" },
+                { text: "В высокотехнологичном медицинском центре или биолаборатории", type: "med" },
+                { text: "В крупной энергетической компании, морском порту или логистическом хабе", type: "log" }
+            ]
+        },
+        {
+            q: "10. Выбери девиз, который ближе всего к твоему характеру:",
+            opts: [
+                { text: "«Всё, что можно представить, можно сконструировать»", type: "eng" },
+                { text: "«Кто владеет алгоритмами и информацией — владеет миром»", type: "it" },
+                { text: "«Главная технология будущего — это сам человек и его здоровье»", type: "med" },
+                { text: "«Энергия и движение связывают города и континенты»", type: "log" }
+            ]
+        }
+    ];
+
+    const profilesInfo = {
+        eng: {
+            title: "Технолог и инженер-конструктор будущего",
+            desc: "У тебя практический склад ума и интерес к тому, как устроены реальные машины. В 2027–2035 годах такие специалисты будут создавать роботов, управлять беспилотниками и обслуживать умные производства.",
+            profs: "1. Инженер-оператор БПЛА<br>2. Инженер-робототехник<br>3. Наладчик станков с ЧПУ",
+            exams: "Физика, Информатика, Математика",
+            edu: "Сахалин: СахГУ (ПИШ), СахПЭТ. РФ: МГТУ им. Баумана, МАИ, ДВФУ"
+        },
+        it: {
+            title: "Архитектор цифрового мира и киберзащиты",
+            desc: "Тебе нравится логика, алгоритмы и работа с информацией. Пока нейросети заменяют простые профессии, ты будешь тем, кто создаёт сам ИИ и защищает данные от кибератак.",
+            profs: "1. Специалист по кибербезопасности<br>2. Архитектор систем ИИ<br>3. Разработчик ПО",
+            exams: "Информатика, Профильная математика",
+            edu: "Сахалин: СахГУ (СахалинTech), СахПЭТ. РФ: ИТМО, МИФИ, МФТИ, ДВФУ"
+        },
+        med: {
+            title: "Исследователь жизни и врач будущего",
+            desc: "В тебе сочетаются эмпатия, внимательность и интерес к наукам о человеке. Медицина будущего объединяет биологию с высокими технологиями, бионикой и генетикой.",
+            profs: "1. Врач-кибернетик<br>2. Биоинженер / протезист<br>3. Врач узкого профиля",
+            exams: "Химия, Биология (плюс Информатика для мед-IT)",
+            edu: "Сахалин: СахБМК (целевое обучение). РФ: Сеченовский ун-т, ТГМУ, ДВФУ"
+        },
+        log: {
+            title: "Управленец энергией и глобальными потоками",
+            desc: "Ты умеешь видеть картину целиком, организовывать процессы и работать с масштабом. Для Сахалина и Дальнего Востока это ключевой профиль: шельфовые проекты, водород и порты АТР.",
+            profs: "1. Инженер водородной/нефтегазовой энергетики<br>2. Логист морских перевозок (АТР)<br>3. Судомеханик",
+            exams: "Физика, География, Математика",
+            edu: "Сахалин: СахГУ, Сахалинский морской колледж. РФ: РГУ им. Губкина, МГУ им. Невельского"
+        }
+    };
+
+    let currentIdx = 0;
+    let userAnswers = new Array(questions.length).fill(null);
+
+    function renderQuestion() {
+        const qData = questions[currentIdx];
+        document.getElementById('qStep').textContent = `Вопрос ${currentIdx + 1} из ${questions.length}`;
+        const perc = Math.round(((currentIdx + 1) / questions.length) * 100);
+        document.getElementById('qPerc').textContent = `${perc}%`;
+        document.getElementById('barFill').style.width = `${perc}%`;
+        document.getElementById('qTitle').textContent = qData.q;
+
+        const optsBox = document.getElementById('qOpts');
+        optsBox.innerHTML = '';
+        qData.opts.forEach((opt, i) => {
+            const btn = document.createElement('button');
+            btn.className = 'opt' + (userAnswers[currentIdx] === i ? ' selected' : '');
+            btn.textContent = opt.text;
+            btn.onclick = () => {
+                userAnswers[currentIdx] = i;
+                renderQuestion();
+            };
+            optsBox.appendChild(btn);
+        });
+
+        document.getElementById('prevBtn').style.visibility = currentIdx === 0 ? 'hidden' : 'visible';
+        document.getElementById('nextBtn').textContent = currentIdx === questions.length - 1 ? 'Узнать результат' : 'Далее';
+    }
+
+    function moveQ(step) {
+        if (step === 1 && userAnswers[currentIdx] === null) {
+            alert('Пожалуйста, выбери один из вариантов ответа!');
+            return;
+        }
+        if (currentIdx + step < questions.length) {
+            currentIdx += step;
+            renderQuestion();
+        } else {
+            showResult();
+        }
+    }
+
+    function showResult() {
+        const scores = { eng: 0, it: 0, med: 0, log: 0 };
+        userAnswers.forEach((ansIdx, qIdx) => {
+            const type = questions[qIdx].opts[ansIdx].type;
+            scores[type]++;
+        });
+
+        const winner = Object.keys(scores).reduce((a, b) => scores[a] >= scores[b] ? a : b);
+        const info = profilesInfo[winner];
+
+        document.getElementById('quizBody').style.display = 'none';
+        document.getElementById('resCard').style.display = 'block';
+        document.getElementById('resTitle').textContent = info.title;
+        document.getElementById('resDesc').textContent = info.desc;
+        document.getElementById('resProfs').innerHTML = info.profs;
+        document.getElementById('resExams').textContent = info.exams;
+        document.getElementById('resEdu').textContent = info.edu;
+    }
+
+    function restartQuiz() {
+        currentIdx = 0;
+        userAnswers.fill(null);
+        document.getElementById('resCard').style.display = 'none';
+        document.getElementById('quizBody').style.display = 'block';
+        renderQuestion();
+    }
+
+    renderQuestion();
+</script>
+</body>
+</html>
